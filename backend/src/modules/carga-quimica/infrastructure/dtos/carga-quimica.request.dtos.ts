@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsArray,
   IsDate,
   IsEnum,
   IsInt,
@@ -11,6 +12,7 @@ import {
 } from 'class-validator';
 import { StatusCargaEnum } from '../../domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../../domain/value-objects/tipo-documento.enum.js';
+import { PaginatedSortQueryDto } from '../../../../infra/paginated-sort/paginated-sort.query.dtos.js';
 
 export class CreateOrUpdateCargaQuimicaDto {
   @ApiProperty({ example: 1, type: 'integer', minimum: 1 })
@@ -86,4 +88,37 @@ export class CreateDocumentoDto {
   @ApiProperty({ enum: TipoDocumentoEnum })
   @IsEnum(TipoDocumentoEnum)
   tipoDocumento: TipoDocumentoEnum;
+}
+
+export class ListCargaQuimicaQueryDto extends PaginatedSortQueryDto {
+  @ApiPropertyOptional({
+    enum: StatusCargaEnum,
+    isArray: true,
+    description: 'Filtro por um ou mais status da carga.',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => {
+    if (Array.isArray(value)) {
+      const items = value.flatMap((item: unknown) =>
+        typeof item === 'string'
+          ? item
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          : [item],
+      );
+      return items.length > 0 ? items : undefined;
+    }
+    if (typeof value === 'string') {
+      const items = value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return items.length > 0 ? items : undefined;
+    }
+    return value;
+  })
+  @IsArray()
+  @IsEnum(StatusCargaEnum, { each: true })
+  status?: StatusCargaEnum[];
 }

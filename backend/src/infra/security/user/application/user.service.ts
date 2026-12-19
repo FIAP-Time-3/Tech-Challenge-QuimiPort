@@ -14,7 +14,10 @@ import { PrismaService } from '../../../database/prisma.service.js';
 import { PasswordService } from '../../password/password.service.js';
 import { RolesEnum } from '../../enums/roles.enum.js';
 import { PaginatedSortQueryDto } from '../../../paginated-sort/paginated-sort.query.dtos.js';
-import { adjustPaginationAndSortOptions } from '../../../paginated-sort/paginated-sort.utils.js';
+import {
+  adjustPaginationAndSortOptions,
+  buildSearchFilter,
+} from '../../../paginated-sort/paginated-sort.utils.js';
 import { Prisma } from '../../../database/generated/prisma/client.js';
 import { PaginatedResponseDto } from '../../../paginated-sort/pagination/paginated.response.dtos.js';
 
@@ -59,11 +62,12 @@ export class UserService {
     email?: string;
     roleFilter?: RolesEnum;
   }): Promise<PaginatedResponseDto<UserResponseDto>> {
-    const filters = {
+    const filters: Prisma.UserWhereInput = {
       role: roleFilter ?? undefined,
       email: {
         contains: email,
       },
+      ...buildSearchFilter(paginatedSort.search, ['name', 'email']),
     };
 
     const [users, total] = await Promise.all([

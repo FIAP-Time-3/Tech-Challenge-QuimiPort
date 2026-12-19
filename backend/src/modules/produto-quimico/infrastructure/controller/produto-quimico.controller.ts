@@ -26,10 +26,12 @@ import {
 import { AllowedRoles } from '../../../../infra/security/decorators/allowed-roles.decorator.js';
 import { RolesEnum } from '../../../../infra/security/enums/roles.enum.js';
 import { ProdutoQuimicoService } from '../../application/produto-quimico.service.js';
-import { CreateOrUpdateProdutoQuimicoDto } from '../dtos/produto-quimico.request.dtos.js';
+import {
+  CreateOrUpdateProdutoQuimicoDto,
+  ListProdutoQuimicoQueryDto,
+} from '../dtos/produto-quimico.request.dtos.js';
 import { ProdutoQuimicoResponseDto } from '../dtos/produto-quimico.response.dtos.js';
 import { PaginatedResponseDto } from '../../../../infra/paginated-sort/pagination/paginated.response.dtos.js';
-import { PaginatedSortQueryDto } from '../../../../infra/paginated-sort/paginated-sort.query.dtos.js';
 
 @ApiAuthenticated()
 @ApiErrors(403)
@@ -57,7 +59,7 @@ export class ProdutoQuimicoController {
   @ApiPaginatedOkResponse(ProdutoQuimicoResponseDto)
   @Get()
   async findAll(
-    @Query() paginatedSort: PaginatedSortQueryDto,
+    @Query() paginatedSort: ListProdutoQuimicoQueryDto,
   ): Promise<PaginatedResponseDto<ProdutoQuimicoResponseDto>> {
     return await this.service.findAll({ paginatedSort });
   }
