@@ -18,6 +18,21 @@ function databaseEnv(field: string) {
   return process.env[`${prefix}${field}`];
 }
 
+function buildDatabaseUrl() {
+  const params = new URLSearchParams({ schema: 'public' });
+  const sslMode = databaseEnv('SSLMODE');
+  const channelBinding = databaseEnv('CHANNELBINDING');
+
+  if (sslMode) {
+    params.set('sslmode', sslMode);
+  }
+  if (channelBinding) {
+    params.set('channel_binding', channelBinding);
+  }
+
+  return `postgresql://${encodeURIComponent(databaseEnv('USERNAME') ?? '')}:${encodeURIComponent(databaseEnv('PASSWORD') ?? '')}@${databaseEnv('HOSTNAME')}:${databaseEnv('PORT')}/${databaseEnv('NAME')}?${params.toString()}`;
+}
+
 export default () => ({
   application: {
     port: Number(process.env.APP_PORT ?? 3000),
@@ -39,6 +54,8 @@ export default () => ({
     password: databaseEnv('PASSWORD'),
     port: databaseEnv('PORT'),
     name: databaseEnv('NAME'),
-    url: `postgresql://${encodeURIComponent(databaseEnv('USERNAME') ?? '')}:${encodeURIComponent(databaseEnv('PASSWORD') ?? '')}@${databaseEnv('HOSTNAME')}:${databaseEnv('PORT')}/${databaseEnv('NAME')}?schema=public`,
+    sslMode: databaseEnv('SSLMODE'),
+    channelBinding: databaseEnv('CHANNELBINDING'),
+    url: buildDatabaseUrl(),
   },
 });
