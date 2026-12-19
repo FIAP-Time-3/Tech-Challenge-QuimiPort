@@ -13,7 +13,7 @@ import type { CreateUserInput, UpdateUserInput } from './user.inputs.js';
 import { PrismaService } from '../../../database/prisma.service.js';
 import { PasswordService } from '../../password/password.service.js';
 import { RolesEnum } from '../../enums/roles.enum.js';
-import { PaginatedSortQueryDto } from '../../../paginated-sort/paginated-sort.query.dtos.js';
+import { ListUserQueryDto } from '../infrastructure/dtos/user.request.dtos.js';
 import {
   adjustPaginationAndSortOptions,
   buildSearchFilter,
@@ -58,7 +58,7 @@ export class UserService {
     email = '',
     roleFilter = undefined,
   }: {
-    paginatedSort: PaginatedSortQueryDto;
+    paginatedSort: ListUserQueryDto;
     email?: string;
     roleFilter?: RolesEnum;
   }): Promise<PaginatedResponseDto<UserResponseDto>> {
@@ -67,6 +67,9 @@ export class UserService {
       email: {
         contains: email,
       },
+      ...(paginatedSort.status !== undefined
+        ? { status: paginatedSort.status }
+        : {}),
       ...buildSearchFilter(paginatedSort.search, ['name', 'email']),
     };
 
