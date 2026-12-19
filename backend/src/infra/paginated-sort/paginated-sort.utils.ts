@@ -21,3 +21,27 @@ export function adjustPaginationAndSortOptions({
     }),
   };
 }
+
+function buildNestedCondition(
+  path: string,
+  filter: { contains: string; mode: 'insensitive' },
+): Record<string, unknown> {
+  return path
+    .split('.')
+    .reduceRight<
+      Record<string, unknown>
+    >((acc, key) => ({ [key]: acc }), filter);
+}
+
+export function buildSearchFilter(search?: string, columns: string[] = []) {
+  const term = search?.trim();
+  if (!term || columns.length === 0) {
+    return undefined;
+  }
+
+  return {
+    OR: columns.map((column) =>
+      buildNestedCondition(column, { contains: term, mode: 'insensitive' }),
+    ),
+  };
+}

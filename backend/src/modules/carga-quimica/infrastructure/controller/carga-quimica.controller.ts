@@ -45,6 +45,7 @@ import { transicoes } from '../../domain/carga-quimica.transicoes.js';
 import {
   CreateDocumentoDto,
   CreateOrUpdateCargaQuimicaDto,
+  ListCargaQuimicaQueryDto,
   MotivoDto,
   UpdateStatusDto,
 } from '../dtos/carga-quimica.request.dtos.js';
@@ -124,7 +125,7 @@ export class CargaQuimicaController {
   @Get()
   @ApiPaginatedOkResponse(CargaQuimicaResponseDto)
   async findAll(
-    @Query() paginatedSort: PaginatedSortQueryDto,
+    @Query() paginatedSort: ListCargaQuimicaQueryDto,
   ): Promise<PaginatedResponseDto<CargaQuimicaResponseDto>> {
     return await this.service.findAll({ paginatedSort });
   }

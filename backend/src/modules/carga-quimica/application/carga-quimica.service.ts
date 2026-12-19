@@ -20,7 +20,10 @@ import {
 } from '../domain/carga-quimica.transicoes.js';
 import { StatusCargaEnum } from '../domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../domain/value-objects/tipo-documento.enum.js';
-import { CreateOrUpdateCargaQuimicaDto } from '../infrastructure/dtos/carga-quimica.request.dtos.js';
+import {
+  CreateOrUpdateCargaQuimicaDto,
+  ListCargaQuimicaQueryDto,
+} from '../infrastructure/dtos/carga-quimica.request.dtos.js';
 import {
   CargaQuimicaResponseDto,
   DocumentoResponseDto,
@@ -32,7 +35,10 @@ import {
   type UsuarioLogado,
 } from './carga-quimica.permissoes.js';
 import { PaginatedSortQueryDto } from '../../../infra/paginated-sort/paginated-sort.query.dtos.js';
-import { adjustPaginationAndSortOptions } from '../../../infra/paginated-sort/paginated-sort.utils.js';
+import {
+  adjustPaginationAndSortOptions,
+  buildSearchFilter,
+} from '../../../infra/paginated-sort/paginated-sort.utils.js';
 import { Prisma } from '../../../infra/database/generated/prisma/client.js';
 import { PaginatedResponseDto } from '../../../infra/paginated-sort/pagination/paginated.response.dtos.js';
 
@@ -119,17 +125,38 @@ export class CargaQuimicaService {
   async findAll({
     paginatedSort,
   }: {
-    paginatedSort: PaginatedSortQueryDto;
+    paginatedSort: ListCargaQuimicaQueryDto;
   }): Promise<PaginatedResponseDto<CargaQuimicaResponseDto>> {
+    const searchFilter = buildSearchFilter(paginatedSort.search, [
+      'origem',
+      'destino',
+      'unidadeMedida',
+      'statusCarga',
+      'produtoQuimico.nome',
+      'produtoQuimico.numeroONU',
+      'responsavelTecnico.name',
+    ]);
+    const hasStatus = Boolean(paginatedSort.status?.length);
+    const where: Prisma.CargaQuimicasWhereInput | undefined =
+      searchFilter || hasStatus
+        ? {
+            ...searchFilter,
+            ...(hasStatus ? { statusCarga: { in: paginatedSort.status } } : {}),
+          }
+        : undefined;
+
     const [cargas, total] = await Promise.all([
       this.prisma.cargaQuimicas.findMany({
+        ...(where ? { where } : {}),
         include: INCLUDE_CARGA,
         ...adjustPaginationAndSortOptions({
           paginatedSort,
           fields: this.fields,
         }),
       }),
-      this.prisma.cargaQuimicas.count(),
+      where
+        ? this.prisma.cargaQuimicas.count({ where })
+        : this.prisma.cargaQuimicas.count(),
     ]);
     return new PaginatedResponseDto(
       cargas.map((carga) => this.toResponse(carga)),
@@ -158,9 +185,18 @@ export class CargaQuimicaService {
     paginatedSort: PaginatedSortQueryDto;
   }): Promise<PaginatedResponseDto<MovimentacaoResponseDto>> {
     await this.getCarga(id);
+    const where: Prisma.MovimentacoesWhereInput = {
+      cargaQuimicaId: id,
+      ...buildSearchFilter(paginatedSort.search, [
+        'statusAnterior',
+        'statusAtual',
+        'notes',
+      ]),
+    };
+
     const [movimentacoes, total] = await Promise.all([
       this.prisma.movimentacoes.findMany({
-        where: { cargaQuimicaId: id },
+        where,
         ...adjustPaginationAndSortOptions({
           paginatedSort,
           fields: this.fields,
@@ -168,7 +204,7 @@ export class CargaQuimicaService {
         orderBy: { step: 'asc' },
       }),
       this.prisma.movimentacoes.count({
-        where: { cargaQuimicaId: id },
+        where,
       }),
     ]);
 

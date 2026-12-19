@@ -6,12 +6,17 @@ import {
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { PrismaService } from '../../../infra/database/prisma.service.js';
-import { CreateOrUpdateProdutoQuimicoDto } from '../infrastructure/dtos/produto-quimico.request.dtos.js';
+import {
+  CreateOrUpdateProdutoQuimicoDto,
+  ListProdutoQuimicoQueryDto,
+} from '../infrastructure/dtos/produto-quimico.request.dtos.js';
 import { ProdutoQuimicoResponseDto } from '../infrastructure/dtos/produto-quimico.response.dtos.js';
 import { Prisma } from '../../../infra/database/generated/prisma/client.js';
 import { PaginatedResponseDto } from '../../../infra/paginated-sort/pagination/paginated.response.dtos.js';
-import { adjustPaginationAndSortOptions } from '../../../infra/paginated-sort/paginated-sort.utils.js';
-import { PaginatedSortQueryDto } from '../../../infra/paginated-sort/paginated-sort.query.dtos.js';
+import {
+  adjustPaginationAndSortOptions,
+  buildSearchFilter,
+} from '../../../infra/paginated-sort/paginated-sort.utils.js';
 
 @Injectable()
 export class ProdutoQuimicoService {
@@ -37,16 +42,33 @@ export class ProdutoQuimicoService {
   async findAll({
     paginatedSort,
   }: {
-    paginatedSort: PaginatedSortQueryDto;
+    paginatedSort: ListProdutoQuimicoQueryDto;
   }): Promise<PaginatedResponseDto<ProdutoQuimicoResponseDto>> {
+    const searchFilter = buildSearchFilter(paginatedSort.search, [
+      'nome',
+      'numeroONU',
+      'descricao',
+    ]);
+    const where: Prisma.ProdutosQuimicosWhereInput | undefined =
+      searchFilter || paginatedSort.status !== undefined
+        ? {
+            ...searchFilter,
+            ...(paginatedSort.status !== undefined
+              ? { status: paginatedSort.status }
+              : {}),
+          }
+        : undefined;
     const [products, total] = await Promise.all([
       this.prisma.produtosQuimicos.findMany({
+        ...(where ? { where } : {}),
         ...adjustPaginationAndSortOptions({
           paginatedSort,
           fields: this.fields,
         }),
       }),
-      this.prisma.produtosQuimicos.count(),
+      where
+        ? this.prisma.produtosQuimicos.count({ where })
+        : this.prisma.produtosQuimicos.count(),
     ]);
     return new PaginatedResponseDto(
       plainToInstance(ProdutoQuimicoResponseDto, products),

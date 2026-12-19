@@ -10,6 +10,8 @@ import {
   Length,
   Matches,
 } from 'class-validator';
+import { PaginatedSortQueryDto } from '../../../../infra/paginated-sort/paginated-sort.query.dtos.js';
+import { Transform } from 'class-transformer';
 
 export class CreateOrUpdateProdutoQuimicoDto {
   @ApiProperty()
@@ -50,4 +52,16 @@ export class CreateOrUpdateProdutoQuimicoDto {
   @IsBoolean()
   @IsOptional()
   status: boolean;
+}
+
+export class ListProdutoQuimicoQueryDto extends PaginatedSortQueryDto {
+  @ApiPropertyOptional({ description: 'Filtro por status (true ou false).' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  @IsBoolean()
+  status?: boolean;
 }
