@@ -6,8 +6,6 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { plainToInstance } from 'class-transformer';
 import { PrismaService } from '../../../infra/database/prisma.service.js';
 import { RolesEnum } from '../../../infra/security/enums/roles.enum.js';
@@ -41,6 +39,11 @@ import {
 } from '../../../infra/paginated-sort/paginated-sort.utils.js';
 import { Prisma } from '../../../infra/database/generated/prisma/client.js';
 import { PaginatedResponseDto } from '../../../infra/paginated-sort/pagination/paginated.response.dtos.js';
+import { StorageService } from '../../../infra/storage/storage.service.js';
+import {
+  downloadDocument,
+  uploadAndSaveDocument,
+} from '../domain/carga-quimica-documents.js';
 
 const INCLUDE_CARGA = {
   produtoQuimico: true,
@@ -50,32 +53,16 @@ const INCLUDE_CARGA = {
   responsavelTecnico: { select: { id: true, name: true, email: true } },
 } as const;
 
-function caminhoDocumento(idCarga: number, docId: number): string {
-  return join(
-    process.cwd(),
-    'public',
-    'docs',
-    String(idCarga),
-    `documento-${docId}.pdf`,
-  );
-}
-
-function isFileNotFound(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === 'ENOENT'
-  );
-}
-
 @Injectable()
 export class CargaQuimicaService {
   public readonly fields = Prisma.CargaQuimicasScalarFieldEnum;
 
   private readonly logger = new Logger(CargaQuimicaService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
+  ) {}
 
   async create({
     body,
@@ -397,36 +384,20 @@ export class CargaQuimicaService {
       );
     }
 
-    const documento = await this.prisma.documentoCargas.create({
-      data: {
-        cargaQuimicaId: id,
+    const documento = uploadAndSaveDocument({
+      storageService: this.storageService,
+      prisma: this.prisma,
+      documentOptions: {
+        id,
         tipoDocumento,
-        validado: false,
+        arquivo,
       },
     });
-    const diretorio = join(process.cwd(), 'public', 'docs', String(id));
-    try {
-      await mkdir(diretorio, { recursive: true });
-      await writeFile(caminhoDocumento(id, documento.id), arquivo);
-    } catch (error) {
-      try {
-        await this.prisma.documentoCargas.delete({
-          where: { id: documento.id },
-        });
-      } catch (cleanupError) {
-        this.logger.error(
-          `Não foi possível remover o registro do documento ${documento.id} após falha ao salvar o arquivo.`,
-          cleanupError instanceof Error
-            ? cleanupError.stack
-            : String(cleanupError),
-        );
-      }
-      throw error;
-    }
 
     this.logger.log(
       `Documento ${tipoDocumento} registrado na carga ${gerarCodigoCarga(id)}`,
     );
+
     return plainToInstance(DocumentoResponseDto, documento, {
       excludeExtraneousValues: true,
     });
@@ -439,26 +410,12 @@ export class CargaQuimicaService {
     id: number;
     docId: number;
   }): Promise<Buffer> {
-    const documento = await this.prisma.documentoCargas.findFirst({
-      where: { id: docId, cargaQuimicaId: id },
-      select: { id: true },
+    return await downloadDocument({
+      docId,
+      id,
+      prisma: this.prisma,
+      storageService: this.storageService,
     });
-    if (!documento) {
-      throw new NotFoundException(
-        'Arquivo do documento não encontrado nesta carga',
-      );
-    }
-
-    try {
-      return await readFile(caminhoDocumento(id, docId));
-    } catch (error) {
-      if (isFileNotFound(error)) {
-        throw new NotFoundException(
-          'Arquivo do documento não encontrado nesta carga',
-        );
-      }
-      throw error;
-    }
   }
 
   async validarDocumento({
