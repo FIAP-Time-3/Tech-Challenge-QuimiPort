@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../infra/database/prisma.service.js';
+import { StorageService } from '../../../infra/storage/storage.service.js';
 import { StatusCargaEnum as S } from '../domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../domain/value-objects/tipo-documento.enum.js';
 import { CargaQuimicaService } from './carga-quimica.service.js';
@@ -73,8 +74,15 @@ describe('CargaQuimicaService', () => {
   const dadosDaUltimaMovimentacao = () =>
     prismaMock.movimentacoes.create.mock.calls[0][0].data;
 
+  const storageMock = {
+    isS3Enabled: vi.fn(),
+    upload: vi.fn(),
+    download: vi.fn(),
+  };
+
   beforeEach(async () => {
     vi.resetAllMocks();
+    storageMock.isS3Enabled.mockReturnValue(false);
     prismaMock.$transaction.mockImplementation((cb: (tx: unknown) => unknown) =>
       cb(prismaMock),
     );
@@ -84,6 +92,7 @@ describe('CargaQuimicaService', () => {
       providers: [
         CargaQuimicaService,
         { provide: PrismaService, useValue: prismaMock },
+        { provide: StorageService, useValue: storageMock },
       ],
     }).compile();
 
