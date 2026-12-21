@@ -6,10 +6,10 @@
 services:
   api:
     build:
-      context: ./backend
-      dockerfile: ../.docker/Dockerfile
+      context: .
+      dockerfile: .docker/Dockerfile
     env_file:
-      - ./backend/.env.docker
+      - ./.env.docker
     environment:
       - APP_PORT=3000
     ports:
