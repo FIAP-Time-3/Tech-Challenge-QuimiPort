@@ -31,7 +31,7 @@ function isFileNotFound(error: unknown): boolean {
 }
 
 export async function uploadAndSaveDocument(params: {
-  storageService: StorageService;
+  storageService?: StorageService;
   prisma: PrismaService;
   documentOptions: {
     id: number;
@@ -51,7 +51,7 @@ export async function uploadAndSaveDocument(params: {
   });
 
   try {
-    if (storageService.isS3Enabled()) {
+    if (storageService?.isS3Enabled()) {
       await storageService.upload({
         key: generateKey({ id, docId: documento.id }),
         body: arquivo,
@@ -82,7 +82,7 @@ export async function uploadAndSaveDocument(params: {
 }
 
 export async function downloadDocument(params: {
-  storageService: StorageService;
+  storageService?: StorageService;
   prisma: PrismaService;
   id: number;
   docId: number;
@@ -100,7 +100,7 @@ export async function downloadDocument(params: {
     );
   }
 
-  if (storageService.isS3Enabled()) {
+  if (storageService?.isS3Enabled()) {
     try {
       const stream = await storageService.download(generateKey({ id, docId }));
       const chunks: Buffer[] = [];
