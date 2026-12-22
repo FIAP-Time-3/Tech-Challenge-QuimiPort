@@ -64,6 +64,7 @@ describe('CargaQuimicaService', () => {
 
   const carga = (statusCarga: S, documentoCargases: unknown[] = []) => ({
     id: 10,
+    codigo: 'CQ-000010',
     produtoQuimicoId: 1,
     responsavelTecnicoId: 3,
     statusCarga,
