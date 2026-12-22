@@ -26,6 +26,7 @@ model ProdutosQuimicos {
 
 model CargaQuimicas {
   id                   Int               @id @default(autoincrement())
+  codigo               String            @unique @default(dbgenerated())
   produtoQuimicoId     Int
   produtoQuimico       ProdutosQuimicos  @relation(fields: [produtoQuimicoId], references: [id])
   quantidade           Int

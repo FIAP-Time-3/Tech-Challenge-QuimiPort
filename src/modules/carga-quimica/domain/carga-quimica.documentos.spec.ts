@@ -1,4 +1,3 @@
-import { gerarCodigoCarga } from './carga-quimica.codigo.js';
 import {
   DOCUMENTOS_OBRIGATORIOS,
   documentosFaltantes,
@@ -25,11 +24,5 @@ describe('documentos obrigatórios', () => {
         { tipoDocumento: 'NOTA_FISCAL', validado: true },
       ]),
     ).toEqual([]);
-  });
-});
-
-describe('código da carga', () => {
-  it('é derivado do id com zeros à esquerda', () => {
-    expect(gerarCodigoCarga(12)).toBe('CQ-000012');
   });
 });

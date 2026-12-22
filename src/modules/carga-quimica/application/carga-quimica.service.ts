@@ -9,7 +9,6 @@ import {
 import { plainToInstance } from 'class-transformer';
 import { PrismaService } from '../../../infra/database/prisma.service.js';
 import { RolesEnum } from '../../../infra/security/enums/roles.enum.js';
-import { gerarCodigoCarga } from '../domain/carga-quimica.codigo.js';
 import { documentosFaltantes } from '../domain/carga-quimica.documentos.js';
 import {
   ehTerminal,
@@ -104,7 +103,7 @@ export class CargaQuimicaService {
     });
 
     this.logger.log(
-      `Carga ${gerarCodigoCarga(carga.id)} registrada (produto ${produto.id}, usuário ${usuario.id})`,
+      `Carga ${carga.codigo} registrada (produto ${produto.id}, usuário ${usuario.id})`,
     );
     return await this.findOne({ id: carga.id });
   }
@@ -115,10 +114,9 @@ export class CargaQuimicaService {
     paginatedSort: ListCargaQuimicaQueryDto;
   }): Promise<PaginatedResponseDto<CargaQuimicaResponseDto>> {
     const searchFilter = buildSearchFilter(paginatedSort.search, [
+      'codigo',
       'origem',
       'destino',
-      'unidadeMedida',
-      'statusCarga',
       'produtoQuimico.nome',
       'produtoQuimico.numeroONU',
       'responsavelTecnico.name',
@@ -286,7 +284,7 @@ export class CargaQuimicaService {
 
     if (!podeTransicionar(statusAtual, statusDestino)) {
       this.logger.warn(
-        `Transição recusada na carga ${gerarCodigoCarga(id)}: ${statusAtual} -> ${statusDestino}`,
+        `Transição recusada na carga ${carga.codigo}: ${statusAtual} -> ${statusDestino}`,
       );
       throw new ConflictException(
         `Transição inválida: ${statusAtual} -> ${statusDestino}.`,
@@ -333,7 +331,7 @@ export class CargaQuimicaService {
     });
 
     this.logger.log(
-      `Carga ${gerarCodigoCarga(id)}: ${statusAtual} -> ${statusDestino} (usuário ${usuario.id})`,
+      `Carga ${carga.codigo}: ${statusAtual} -> ${statusDestino} (usuário ${usuario.id})`,
     );
     return await this.findOne({ id });
   }
@@ -395,7 +393,7 @@ export class CargaQuimicaService {
     });
 
     this.logger.log(
-      `Documento ${tipoDocumento} registrado na carga ${gerarCodigoCarga(id)}`,
+      `Documento ${tipoDocumento} registrado na carga ${carga.codigo}`,
     );
 
     return plainToInstance(DocumentoResponseDto, documento, {
@@ -425,7 +423,7 @@ export class CargaQuimicaService {
     id: number;
     docId: number;
   }): Promise<DocumentoResponseDto> {
-    await this.getCarga(id);
+    const carga = await this.getCarga(id);
     const documento = await this.prisma.documentoCargas.findFirst({
       where: { id: docId, cargaQuimicaId: id },
     });
@@ -438,7 +436,7 @@ export class CargaQuimicaService {
       data: { validado: true },
     });
     this.logger.log(
-      `Documento ${atualizado.tipoDocumento} validado na carga ${gerarCodigoCarga(id)}`,
+      `Documento ${atualizado.tipoDocumento} validado na carga ${carga.codigo}`,
     );
     return plainToInstance(DocumentoResponseDto, atualizado, {
       excludeExtraneousValues: true,
@@ -453,7 +451,6 @@ export class CargaQuimicaService {
       CargaQuimicaResponseDto,
       {
         ...carga,
-        codigo: gerarCodigoCarga(carga.id),
         documentos: carga.documentoCargases,
       },
       { excludeExtraneousValues: true },
