@@ -7,9 +7,10 @@ import { RolesEnum } from '../../src/infra/security/enums/roles.enum.js';
 import { CargaQuimicaService } from '../../src/modules/carga-quimica/application/carga-quimica.service.js';
 import { StatusCargaEnum as S } from '../../src/modules/carga-quimica/domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../../src/modules/carga-quimica/domain/value-objects/tipo-documento.enum.js';
+import { StorageService } from '../../src/infra/storage/storage.service.js';
 
 const prisma = new PrismaService();
-const cargas = new CargaQuimicaService(prisma);
+const cargas = new CargaQuimicaService(prisma, new StorageService());
 
 async function clean() {
   await prisma.documentoCargas.deleteMany();

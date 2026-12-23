@@ -12,6 +12,7 @@ import { RolesGuard } from './guards/roles.guard.js';
 import { LoginService } from './login/application/login.service.js';
 import { UserService } from './user/application/user.service.js';
 import { CreateUserRequestDto } from './user/infrastructure/dtos/user.request.dtos.js';
+import { StorageService } from '../storage/storage.service.js';
 
 const userInput = {
   name: 'Usuário de teste',
@@ -88,7 +89,7 @@ describe('Contrato de perfil único', () => {
     const prisma = {
       cargaQuimicas: { findUnique },
     } as unknown as PrismaService;
-    const service = new CargaQuimicaService(prisma);
+    const service = new CargaQuimicaService(prisma, new StorageService());
     const request = {
       id: 1,
       statusDestino: StatusCargaEnum.EM_PREPARACAO,

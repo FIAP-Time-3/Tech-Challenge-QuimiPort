@@ -9,6 +9,7 @@ import { PrismaService } from '../../src/infra/database/prisma.service.js';
 import { CargaQuimicaService } from '../../src/modules/carga-quimica/application/carga-quimica.service.js';
 import { RolesEnum } from '../../src/infra/security/enums/roles.enum.js';
 import { DatabaseExceptionFilter } from '../../src/infra/filters/database-exception.filter.js';
+import { StorageService } from '../../src/infra/storage/storage.service.js';
 
 let app: INestApplication<App>;
 let prisma: PrismaService;
@@ -186,7 +187,7 @@ describe('Número ONU com PostgreSQL real', () => {
         role: RolesEnum.OPERADOR,
       },
     });
-    const service = new CargaQuimicaService(prisma);
+    const service = new CargaQuimicaService(prisma, new StorageService());
     const carga = await service.create({
       body: {
         produtoQuimicoId: stored.id,
