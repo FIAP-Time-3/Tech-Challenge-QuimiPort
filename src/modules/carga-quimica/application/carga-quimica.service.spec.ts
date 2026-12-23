@@ -12,6 +12,7 @@ import { StorageService } from '../../../infra/storage/storage.service.js';
 import { StatusCargaEnum as S } from '../domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../domain/value-objects/tipo-documento.enum.js';
 import { CargaQuimicaService } from './carga-quimica.service.js';
+import { UnidadeMedidaEnum } from '../domain/value-objects/unidade-medida.enum.js';
 
 vi.mock('node:fs/promises', () => ({
   mkdir: vi.fn(),
@@ -52,7 +53,7 @@ describe('CargaQuimicaService', () => {
   const body = {
     produtoQuimicoId: 1,
     quantidade: 100,
-    unidadeMedida: 'kg',
+    unidadeMedida: UnidadeMedidaEnum.QUILOGRAMA,
     origem: 'Rotterdam',
     destino: 'Santos',
     responsavelTecnicoId: 3,

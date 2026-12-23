@@ -7,6 +7,7 @@ import { RolesEnum } from '../../src/infra/security/enums/roles.enum.js';
 import { CargaQuimicaService } from '../../src/modules/carga-quimica/application/carga-quimica.service.js';
 import { StatusCargaEnum as S } from '../../src/modules/carga-quimica/domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../../src/modules/carga-quimica/domain/value-objects/tipo-documento.enum.js';
+import { UnidadeMedidaEnum } from '../../src/modules/carga-quimica/domain/value-objects/unidade-medida.enum.js';
 import { StorageService } from '../../src/infra/storage/storage.service.js';
 
 const prisma = new PrismaService();
@@ -48,7 +49,7 @@ async function setupCarga() {
   const body = {
     produtoQuimicoId: produto.id,
     quantidade: 1,
-    unidadeMedida: 'kg',
+    unidadeMedida: UnidadeMedidaEnum.QUILOGRAMA,
     origem: 'Origem',
     destino: 'Destino',
     responsavelTecnicoId: usuario.id,

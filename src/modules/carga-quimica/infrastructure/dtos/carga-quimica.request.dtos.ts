@@ -13,6 +13,7 @@ import {
 import { StatusCargaEnum } from '../../domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../../domain/value-objects/tipo-documento.enum.js';
 import { PaginatedSortQueryDto } from '../../../../infra/paginated-sort/paginated-sort.query.dtos.js';
+import { UnidadeMedidaEnum } from '../../domain/value-objects/unidade-medida.enum.js';
 
 export class CreateOrUpdateCargaQuimicaDto {
   @ApiProperty({ example: 1, type: 'integer', minimum: 1 })
@@ -30,10 +31,10 @@ export class CreateOrUpdateCargaQuimicaDto {
   @IsPositive()
   quantidade: number;
 
-  @ApiProperty({ example: 'kg' })
-  @IsString()
+  @ApiProperty({ enum: UnidadeMedidaEnum })
+  @IsEnum(UnidadeMedidaEnum)
   @IsNotEmpty()
-  unidadeMedida: string;
+  unidadeMedida: UnidadeMedidaEnum;
 
   @ApiProperty({ example: 'Porto de Rotterdam' })
   @IsString()

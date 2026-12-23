@@ -4,6 +4,7 @@ import { StatusCargaEnum } from '../../domain/value-objects/status-carga.enum.js
 import { TipoDocumentoEnum } from '../../domain/value-objects/tipo-documento.enum.js';
 import { CargaQuimicaService } from '../../application/carga-quimica.service.js';
 import { CargaQuimicaController } from './carga-quimica.controller.js';
+import { UnidadeMedidaEnum } from '../../domain/value-objects/unidade-medida.enum.js';
 
 describe('CargaQuimicaController', () => {
   let controller: CargaQuimicaController;
@@ -24,7 +25,7 @@ describe('CargaQuimicaController', () => {
   const body = {
     produtoQuimicoId: 1,
     quantidade: 100,
-    unidadeMedida: 'kg',
+    unidadeMedida: UnidadeMedidaEnum.QUILOGRAMA,
     origem: 'Rotterdam',
     destino: 'Santos',
     responsavelTecnicoId: 3,

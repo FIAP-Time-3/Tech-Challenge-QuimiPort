@@ -10,6 +10,7 @@ import { CargaQuimicaService } from '../../src/modules/carga-quimica/application
 import { RolesEnum } from '../../src/infra/security/enums/roles.enum.js';
 import { DatabaseExceptionFilter } from '../../src/infra/filters/database-exception.filter.js';
 import { StorageService } from '../../src/infra/storage/storage.service.js';
+import { UnidadeMedidaEnum } from '../../src/modules/carga-quimica/domain/value-objects/unidade-medida.enum.js';
 
 let app: INestApplication<App>;
 let prisma: PrismaService;
@@ -192,7 +193,7 @@ describe('Número ONU com PostgreSQL real', () => {
       body: {
         produtoQuimicoId: stored.id,
         quantidade: 1,
-        unidadeMedida: 'kg',
+        unidadeMedida: UnidadeMedidaEnum.QUILOGRAMA,
         origem: 'Origem',
         destino: 'Destino',
         responsavelTecnicoId: tecnico.id,
