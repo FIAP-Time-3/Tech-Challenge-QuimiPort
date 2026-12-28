@@ -6,6 +6,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsPositive,
   IsString,
@@ -22,13 +23,23 @@ export class CreateOrUpdateCargaQuimicaDto {
   produtoQuimicoId: number;
 
   @ApiProperty({
-    example: 500,
-    type: 'integer',
-    minimum: 1,
-    description: 'Deve ser maior que zero',
+    example: 12.5,
+    type: 'number',
+    minimum: 0.001,
+    description: 'Deve ser maior que zero, com até 3 casas decimais',
   })
-  @IsInt()
-  @IsPositive()
+  @IsNumber(
+    {
+      allowNaN: false,
+      allowInfinity: false,
+      maxDecimalPlaces: 3,
+    },
+    {
+      message:
+        'quantidade deve ser um número válido com até 3 casas decimais',
+    },
+  )
+  @IsPositive({ message: 'quantidade deve ser maior que zero' })
   quantidade: number;
 
   @ApiProperty({

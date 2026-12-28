@@ -445,12 +445,14 @@ export class CargaQuimicaService {
 
   private toResponse(carga: {
     id: number;
+    quantidade: unknown;
     documentoCargases: unknown;
   }): CargaQuimicaResponseDto {
     return plainToInstance(
       CargaQuimicaResponseDto,
       {
         ...carga,
+        quantidade: Number(carga.quantidade),
         documentos: carga.documentoCargases,
       },
       { excludeExtraneousValues: true },

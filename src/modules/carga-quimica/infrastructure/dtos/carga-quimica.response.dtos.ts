@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { TipoDocumentoEnum } from '../../domain/value-objects/tipo-documento.enum.js';
 import { StatusCargaEnum } from '../../domain/value-objects/status-carga.enum.js';
-import { Expose, Type } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 
 export class ProdutoResumoDto {
   @ApiProperty({ type: 'integer' })
@@ -98,8 +98,11 @@ export class CargaQuimicaResponseDto {
   @Type(() => ProdutoResumoDto)
   produtoQuimico: ProdutoResumoDto;
 
-  @ApiProperty({ type: 'integer' })
+  @ApiProperty({ type: 'number', example: 12.5 })
   @Expose()
+  @Transform(({ value }: { value: unknown }) =>
+    value === null || value === undefined ? value : Number(value),
+  )
   quantidade: number;
   @ApiProperty({ type: String })
   @Expose()

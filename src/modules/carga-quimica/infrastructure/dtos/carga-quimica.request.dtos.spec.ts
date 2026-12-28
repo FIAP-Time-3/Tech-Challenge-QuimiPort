@@ -31,11 +31,52 @@ describe('validação do cadastro de carga', () => {
     expect(await camposInvalidos(valido)).toEqual([]);
   });
 
-  it.each([0, -5])('recusa quantidade %s', async (quantidade) => {
-    expect(await camposInvalidos({ ...valido, quantidade })).toContain(
-      'quantidade',
-    );
-  });
+  it.each([12.5, 0.75, 0.001, 100])(
+    'aceita quantidade válida %s',
+    async (quantidade) => {
+      expect(await camposInvalidos({ ...valido, quantidade })).toEqual([]);
+    },
+  );
+
+  it.each([0, -5, -0.1])(
+    'recusa quantidade %s com mensagem em português',
+    async (quantidade) => {
+      const erros = await validate(
+        plainToInstance(CreateOrUpdateCargaQuimicaDto, {
+          ...valido,
+          quantidade,
+        }),
+      );
+      const erroQuantidade = erros.find(
+        (erro) => erro.property === 'quantidade',
+      );
+
+      expect(erroQuantidade).toBeDefined();
+      expect(Object.values(erroQuantidade?.constraints ?? {})).toContain(
+        'quantidade deve ser maior que zero',
+      );
+    },
+  );
+
+  it.each([12.1234, 0.0001, '12.5', 'abc', Number.NaN])(
+    'recusa quantidade inválida %s com mensagem em português',
+    async (quantidade) => {
+      const erros = await validate(
+        plainToInstance(CreateOrUpdateCargaQuimicaDto, {
+          ...valido,
+          quantidade,
+        }),
+      );
+      const erroQuantidade = erros.find(
+        (erro) => erro.property === 'quantidade',
+      );
+
+      expect(erroQuantidade).toBeDefined();
+      expect(Object.values(erroQuantidade?.constraints ?? {})).toContain(
+        'quantidade deve ser um número válido com até 3 casas decimais',
+      );
+    },
+  );
 
   it.each(Object.values(UnidadeMedidaEnum))(
     'aceita unidade de medida válida %s',
