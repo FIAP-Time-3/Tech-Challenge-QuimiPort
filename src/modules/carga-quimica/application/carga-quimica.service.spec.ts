@@ -259,6 +259,34 @@ describe('CargaQuimicaService', () => {
       });
     });
 
+    it('converte quantidade decimal do Prisma para number na listagem e no detalhe', async () => {
+      const cargaDecimal = {
+        ...carga(S.CADASTRADA),
+        quantidade: { toString: () => '12.500' },
+        documentoCargases: [],
+        produtoQuimico: {
+          id: 1,
+          nome: 'Acetona',
+          numeroONU: '1090',
+          classeRisco: 3,
+          status: true,
+        },
+      };
+      prismaMock.cargaQuimicas.count.mockResolvedValue(1);
+      prismaMock.cargaQuimicas.findMany.mockResolvedValue([cargaDecimal]);
+      prismaMock.cargaQuimicas.findUnique.mockResolvedValue(cargaDecimal);
+
+      const listResult = await service.findAll({
+        paginatedSort: { page: 1, limit: 10, column: 'id', order: 'asc' },
+      });
+      const detailResult = await service.findOne({ id: 10 });
+
+      expect(listResult.data[0]?.quantidade).toBe(12.5);
+      expect(typeof listResult.data[0]?.quantidade).toBe('number');
+      expect(detailResult.quantidade).toBe(12.5);
+      expect(typeof detailResult.quantidade).toBe('number');
+    });
+
     it('devolve 404 ao consultar carga inexistente', async () => {
       prismaMock.cargaQuimicas.findUnique.mockResolvedValue(null);
 
