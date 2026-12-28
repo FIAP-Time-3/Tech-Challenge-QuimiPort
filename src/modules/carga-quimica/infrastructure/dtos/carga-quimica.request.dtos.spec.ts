@@ -2,6 +2,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { StatusCargaEnum } from '../../domain/value-objects/status-carga.enum.js';
 import { TipoDocumentoEnum } from '../../domain/value-objects/tipo-documento.enum.js';
+import { UnidadeMedidaEnum } from '../../domain/value-objects/unidade-medida.enum.js';
 import {
   CreateDocumentoDto,
   CreateOrUpdateCargaQuimicaDto,
@@ -35,6 +36,22 @@ describe('validação do cadastro de carga', () => {
       'quantidade',
     );
   });
+
+  it.each(Object.values(UnidadeMedidaEnum))(
+    'aceita unidade de medida válida %s',
+    async (unidadeMedida) => {
+      expect(await camposInvalidos({ ...valido, unidadeMedida })).toEqual([]);
+    },
+  );
+
+  it.each(['KG', 'l', 'quilos', 'abc', ''])(
+    'recusa unidade de medida inválida %s',
+    async (unidadeMedida) => {
+      expect(await camposInvalidos({ ...valido, unidadeMedida })).toContain(
+        'unidadeMedida',
+      );
+    },
+  );
 
   it.each([
     'produtoQuimicoId',

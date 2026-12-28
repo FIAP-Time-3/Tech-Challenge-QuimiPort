@@ -31,9 +31,11 @@ export class CreateOrUpdateCargaQuimicaDto {
   @IsPositive()
   quantidade: number;
 
-  @ApiProperty({ enum: UnidadeMedidaEnum })
+  @ApiProperty({
+    enum: UnidadeMedidaEnum,
+    example: UnidadeMedidaEnum.QUILOGRAMA,
+  })
   @IsEnum(UnidadeMedidaEnum)
-  @IsNotEmpty()
   unidadeMedida: UnidadeMedidaEnum;
 
   @ApiProperty({ example: 'Porto de Rotterdam' })
