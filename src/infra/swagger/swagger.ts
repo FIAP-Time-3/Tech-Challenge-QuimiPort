@@ -48,6 +48,8 @@ export function createSwaggerDocument(app: INestApplication) {
   return document;
 }
 
+const SWAGGER_UI_CDN = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.32.14';
+
 export function setupSwagger(
   app: INestApplication,
   publicDir = getPublicDir(),
@@ -60,6 +62,16 @@ export function setupSwagger(
   writeFileSync(join(publicDir, 'collection.json'), json);
   SwaggerModule.setup('api/api-docs', app, document, {
     swaggerOptions: { persistAuthorization: true },
+    ...(process.env.VERCEL
+      ? {
+          customCssUrl: `${SWAGGER_UI_CDN}/swagger-ui.css`,
+          customJs: [
+            `${SWAGGER_UI_CDN}/swagger-ui-bundle.js`,
+            `${SWAGGER_UI_CDN}/swagger-ui-standalone-preset.js`,
+          ],
+          customfavIcon: `${SWAGGER_UI_CDN}/favicon-32x32.png`,
+        }
+      : {}),
   });
   return document;
 }
