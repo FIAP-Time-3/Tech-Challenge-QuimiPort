@@ -164,10 +164,15 @@ describe('API HTTP (e2e)', () => {
       .expect(({ body }) => {
         expect(body).toMatchObject({
           api: 'ok',
-          status: 'ok',
-          services: { database: true },
+          timestamp: expect.any(String),
+          uptime: expect.any(String),
         });
       });
+
+    await request(app.getHttpServer())
+      .get('/api/health/db')
+      .expect(200)
+      .expect({ database: true });
 
     expect(prismaMock.user.count).not.toHaveBeenCalled();
     await request(app.getHttpServer()).get('/health').expect(404);
