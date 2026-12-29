@@ -35,7 +35,7 @@ function buildDatabaseUrl() {
 
 export default () => ({
   application: {
-    port: Number(process.env.APP_PORT ?? 3000),
+    port: Number(process.env.PORT ?? process.env.APP_PORT ?? 3000),
   },
   password: { salt: Number(process.env.PASSWORD_SALT) },
   jwt: {

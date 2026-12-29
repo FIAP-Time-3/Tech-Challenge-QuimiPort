@@ -2,8 +2,15 @@ import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { SchemaObject } from '@nestjs/swagger';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import configuration from '../configurations/configurations.js';
+
+export function getPublicDir(): string {
+  return process.env.VERCEL
+    ? join(tmpdir(), 'quimiport-public')
+    : join(process.cwd(), 'public');
+}
 
 export function createSwaggerDocument(app: INestApplication) {
   const { swagger } = configuration();
@@ -43,7 +50,7 @@ export function createSwaggerDocument(app: INestApplication) {
 
 export function setupSwagger(
   app: INestApplication,
-  publicDir = join(process.cwd(), 'public'),
+  publicDir = getPublicDir(),
 ) {
   const document = createSwaggerDocument(app);
   mkdirSync(publicDir, { recursive: true });
