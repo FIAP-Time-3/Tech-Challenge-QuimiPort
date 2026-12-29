@@ -40,4 +40,33 @@ describe('ApiService', () => {
       service.getPublicFile({ filename: 'arquivo-inexistente.json' }),
     ).rejects.toThrow(NotFoundException);
   });
+
+  it('usa o diretório temporário quando executando na Vercel', async () => {
+    const vercelPublicDir = join(tmpdir(), 'quimiport-public');
+    const filename = `vercel-test-${Date.now()}.json`;
+    const previousVercel = process.env.VERCEL;
+    process.env.VERCEL = '1';
+
+    await mkdir(vercelPublicDir, { recursive: true });
+    await writeFile(
+      join(vercelPublicDir, filename),
+      JSON.stringify({ vercel: true }),
+    );
+
+    try {
+      const file = await service.getPublicFile({ filename });
+      const content = [];
+      for await (const chunk of file.getStream()) {
+        content.push(chunk.toString());
+      }
+      expect(content.join('')).toContain('"vercel":true');
+    } finally {
+      if (previousVercel === undefined) {
+        delete process.env.VERCEL;
+      } else {
+        process.env.VERCEL = previousVercel;
+      }
+      await rm(join(vercelPublicDir, filename), { force: true });
+    }
+  });
 });
